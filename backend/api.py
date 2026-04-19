@@ -26,15 +26,23 @@ def read_alerts():
         return []
     
     alerts = []
-    with open(LOG_FILE_PATH, "r") as f:
-        for line in f:
-            line = line.strip()
-            if line:
-                try:
-                    alerts.append(json.loads(line))
-                except json.JSONDecodeError:
-                    continue
+    try:
+        with open(LOG_FILE_PATH, "r") as f:
+            for line in f:
+                line = line.strip()
+                if line:
+                    try:
+                        alerts.append(json.loads(line))
+                    except json.JSONDecodeError:
+                        continue
+    except Exception as e:
+        print(f"Error reading log file: {e}")
     return alerts
+
+@app.get("/")
+def health_check():
+    """Health check endpoint"""
+    return {"status": "healthy"}
 
 @app.get("/api/alerts")
 def get_alerts():

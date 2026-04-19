@@ -1,12 +1,26 @@
-const API_URL = window.location.hostname === 'localhost' ? 'http://localhost:8000' : '/api';
-const WS_URL = window.location.hostname === 'localhost' ? 'ws://localhost:8000/ws/alerts' : `ws://${window.location.host}/ws/alerts`;
+const API_URL = `http://${window.location.hostname}:8000`;
+const WS_URL = `ws://${window.location.hostname}:8000/ws/alerts`;
 
 let severityChart;
 let timelineChart;
 
 async function initDashboard() {
     await fetchStats();
+    await fetchHistory();
     setupWebSocket();
+}
+
+async function fetchHistory() {
+    try {
+        const response = await fetch(`${API_URL}/api/alerts`);
+        const alerts = await response.json();
+        const feed = document.getElementById('live-feed');
+        // Take the most recent 15 alerts
+        const recentAlerts = alerts.slice(-15);
+        recentAlerts.forEach(alert => appendAlert(alert, feed));
+    } catch (error) {
+        console.error("Error fetching history:", error);
+    }
 }
 
 async function fetchStats() {
@@ -24,7 +38,7 @@ function updateAllStats(data) {
             
     const c = data.severity_counts?.CRITICAL || 0;
     const b = data.blocked_ips?.length || 0;
-    document.getElementById('critical-alerts').textContent = `${c} / ${b}`;
+    document.getElementById('critical-alerts').textContent = `${c} Crit | ${b} Block`;
     
     updateSeverityChart(data.severity_counts || {});
     updateTimelineChart(data.timeline || []);
@@ -158,6 +172,9 @@ function appendAlert(alert, feed) {
     if (alert.attack_type === 'Port Scan') typeClass = 'scan';
     else if (alert.attack_type === 'Brute Force / DoS') typeClass = 'brute';
     else if (alert.attack_type === 'Malicious IP') typeClass = 'alert';
+    else if (alert.attack_type === 'SSH Brute Force') typeClass = 'ssh';
+    else if (alert.attack_type === 'HTTP Flood') typeClass = 'http';
+    else if (alert.attack_type === 'Suspicious Port') typeClass = 'sus';
     
     entry.innerHTML = `
         <span class="log-timestamp">[${time}]</span>

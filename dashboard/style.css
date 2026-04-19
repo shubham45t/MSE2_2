@@ -215,6 +215,9 @@ td {
 .badge.scan { background: var(--type-scan); }
 .badge.brute { background: var(--type-brute); }
 .badge.alert { background: var(--sev-critical); }
+.badge.ssh { background: #ea580c; }
+.badge.http { background: #0284c7; }
+.badge.sus { background: #a21caf; }
 
 .geo {
     color: #38bdf8;
